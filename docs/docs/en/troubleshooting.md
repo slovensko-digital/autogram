@@ -52,9 +52,11 @@ With a new Slovak ID card, first check in the eID client that signing certificat
 
 Some cards have a card code besides the signing PIN. If your card has none, leave the field empty and click **Continue**. See [Keystore password](card-and-pin.md#keystore-password).
 
-### Wrong PIN {#wrong-pin}
+### Wrong PIN or BOK {#wrong-pin}
 
-If Autogram reports a wrong PIN, try entering it again carefully. After several wrong attempts the card locks. Ask the card's issuer how to unlock it; for a Slovak ID card, use the PUK in the eID client.
+If Autogram reports a wrong PIN or BOK, try entering it again carefully. After several wrong attempts the card locks. Ask the card's issuer how to unlock it; for a Slovak ID card, use the PUK in the eID client.
+
+![You entered an incorrect BOK](/assets/images/screenshots/en/error-bok-incorrect.png)
 
 ### Signing with a Gemalto card fails
 

@@ -115,10 +115,12 @@ Nakoniec zadáte v okne Autogramu podpisový PIN, pri niektorých kartách sa vo
 
 ![Zadanie podpisového PIN-u](/assets/images/screenshots/sk/pin-dialog.png)
 
+Pri väčšine kariet sú kódy aj PIN-y iba číslice. Ak napíšete iný znak, napríklad písmeno, Autogram ho do poľa nezapíše a upozorní vás na to.
+
+![Upozornenie, že podpisový PIN môže obsahovať iba číslice](/assets/images/screenshots/sk/pin-dialog-digits.png)
+
 ::: callout warning "Pozor na počet pokusov"
 Karta sa po niekoľkých nesprávne zadaných PIN-och zablokuje. Ak si PIN nie ste istí, podpisovanie radšej zrušte.
-
-PIN-y ku kartám sú zvyčajne iba číslice.
 :::
 
 ## Občiansky preukaz {#obciansky-preukaz}
@@ -132,6 +134,10 @@ Keď sa Autogram pripája ku karte, opýta sa na BOK (bezpečnostný osobný kó
 Pri podpise sa opýta na podpisový PIN. Pri podpisovaní [viacerých dokumentov naraz](batch.md) ho zadáte iba raz pre všetky dokumenty.
 
 ![Aký je podpisový PIN k občianskemu preukazu?](/assets/images/screenshots/sk/eid-pin-dialog.png)
+
+BOK aj podpisový PIN majú 6 číslic. Ak zadáte kratší alebo dlhší kód, Autogram vás upozorní a na kartu ho nepošle, takže sa nezaráta ako nesprávny pokus.
+
+![Upozornenie, že BOK musí mať 6 číslic](/assets/images/screenshots/sk/eid-bok-dialog-length.png)
 
 ## Ďalšie podpisy {#dalsie-podpisy}
 

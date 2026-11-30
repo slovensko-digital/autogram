@@ -115,10 +115,12 @@ Finally, you enter the signing PIN in Autogram's window. Some cards call it QPIN
 
 ![Entering the signature PIN](/assets/images/screenshots/en/pin-dialog.png)
 
+With most cards, codes and PINs are digits only. If you type another character, such as a letter, Autogram leaves it out of the field and tells you.
+
+![Warning that the signing PIN can only include digits](/assets/images/screenshots/en/pin-dialog-digits.png)
+
 ::: callout warning "Mind the number of attempts"
 A card locks after several wrong PINs. If you are not sure about your PIN, rather cancel signing.
-
-Card PINs usually have only digits.
 :::
 
 ## Slovak ID card {#slovak-id-card}
@@ -132,6 +134,10 @@ When Autogram connects to the card, it asks for the BOK (security personal code)
 When signing, it asks for the signing PIN. When signing [several documents at once](batch.md), you enter it only once for all documents.
 
 ![What is the signing PIN of your ID card?](/assets/images/screenshots/en/eid-pin-dialog.png)
+
+The BOK and the signing PIN both have 6 digits. If you enter a shorter or longer code, Autogram tells you and doesn't send it to the card, so it doesn't count as a wrong attempt.
+
+![Warning that the BOK must be 6 digits](/assets/images/screenshots/en/eid-bok-dialog-length.png)
 
 ## Further signatures {#further-signatures}
 
