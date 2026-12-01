@@ -52,9 +52,11 @@ Pri novom občianskom preukaze si najprv overte v eID kliente, že máte vydané
 
 Niektoré karty majú okrem podpisového PIN-u aj kód ku karte. Ak ho vaša karta nemá, nechajte pole prázdne a kliknite na **Pokračovať**. Pozrite si [Kód k úložisku kľúčov](card-and-pin.md#kod-k-ulozisku-klucov).
 
-### Nesprávny PIN {#nespravny-pin}
+### Nesprávny PIN alebo BOK {#nespravny-pin}
 
-Ak Autogram hlási nesprávny PIN, skúste ho zadať znova a pozorne. Po niekoľkých nesprávnych pokusoch sa karta zablokuje. Ako ju odblokovať, zistíte u vydavateľa karty, pri občianskom preukaze v eID kliente pomocou PUK.
+Ak Autogram hlási nesprávny PIN alebo BOK, skúste ho zadať znova a pozorne. Po niekoľkých nesprávnych pokusoch sa karta zablokuje. Ako ju odblokovať, zistíte u vydavateľa karty, pri občianskom preukaze v eID kliente pomocou PUK.
+
+![Zadali ste nesprávny BOK](/assets/images/screenshots/sk/error-bok-incorrect.png)
 
 ### Podpisovanie kartou Gemalto zlyhá
 
