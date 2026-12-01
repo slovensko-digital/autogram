@@ -55,6 +55,8 @@ msiexec /i autogram-…-windows.msi /qn
 
 Autogram installed from an `.msi` file is not updated automatically, deploy new versions the same way.
 
+If the computers reach the internet through a proxy server or a firewall, see [Proxy](proxy.md).
+
 ## macOS
 
 1. Find out which processor your Mac has: in the Apple menu  choose **About This Mac**. If **Chip** shows Apple M…, download `macos.pkg`; with an Intel processor, download `macos-intel.pkg`.

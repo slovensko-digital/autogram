@@ -80,6 +80,10 @@
       {
         "title": "Integration through the HTTP API",
         "path": "/api"
+      },
+      {
+        "title": "Proxy",
+        "path": "/proxy"
       }
     ]
   },

@@ -55,6 +55,8 @@ msiexec /i autogram-…-windows.msi /qn
 
 Autogram nainštalovaný zo súboru `.msi` sa automaticky neaktualizuje, nové verzie treba nasadiť rovnakým spôsobom.
 
+Ak počítače pristupujú na internet cez proxy server alebo firewall, pozrite si [Proxy](proxy.md).
+
 ## macOS
 
 1. Zistite, aký procesor má váš Mac: v ponuke Apple  zvoľte **O tomto Macu**. Ak je pri položke **Čip** uvedené Apple M…, stiahnite `macos.pkg`, pri procesore Intel stiahnite `macos-intel.pkg`.
