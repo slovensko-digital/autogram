@@ -38,6 +38,7 @@ public class ErrorResponseBuilder {
             case RequestValidationException _,
                  XMLValidationException _,
                  SigningParametersException _,
+                 ManifestMimeTypeMismatchException _,
                  EFormException _,
                  TransformationException _,
                  TransformationParsingErrorException _,

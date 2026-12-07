@@ -16,7 +16,6 @@ import digital.slovensko.autogram.util.Logging;
 import eu.europa.esig.dss.alert.LogOnStatusAlert;
 import eu.europa.esig.dss.asic.cades.signature.ASiCWithCAdESService;
 import eu.europa.esig.dss.asic.common.signature.AbstractASiCSignatureService;
-import eu.europa.esig.dss.asic.xades.signature.ASiCWithXAdESService;
 import eu.europa.esig.dss.cades.signature.CAdESService;
 import eu.europa.esig.dss.enumerations.SignatureProfile;
 import eu.europa.esig.dss.model.DSSDocument;
@@ -188,7 +187,7 @@ public class SigningJob {
             throw new AutogramException("Multiple documents are not allowed for non-container signatures");
 
         var service = switch (input.getParameters().getSignatureForm()) {
-            case XAdES -> isContainer ? new ASiCWithXAdESService(commonCertificateVerifier) : new XAdESService(commonCertificateVerifier);
+            case XAdES -> isContainer ? new ManifestMimeTypeASiCWithXAdESService(commonCertificateVerifier) : new XAdESService(commonCertificateVerifier);
             case CAdES -> isContainer ? new ASiCWithCAdESService(commonCertificateVerifier) : new CAdESService(commonCertificateVerifier);
             case PAdES -> new PAdESService(commonCertificateVerifier);
             default -> throw new RuntimeException("Unsupported signature type: " + input.getParameters().getSignatureForm());
