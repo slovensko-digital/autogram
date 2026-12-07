@@ -56,8 +56,11 @@ public class AutogramDocument {
 
         var isAsiceDocument = AutogramMimeType.isAsice(document.getMimeType());
         var extractedDocument = document;
-        if (isAsiceDocument)
-            extractedDocument = normalize(AsicContainerUtils.getOriginalDocuments(document).get(0));
+        if (isAsiceDocument) {
+            var originalDocuments = AsicContainerUtils.getOriginalDocuments(document).stream().map(AutogramDocument::normalize).toList();
+            AsicContainerUtils.assertManifestMediaTypesMatch(document, originalDocuments);
+            extractedDocument = originalDocuments.get(0);
+        }
 
         var preparedAttributes = EFormAttributes.build(eFormAttributes, extractedDocument);
         var extractedMimeType = extractedDocument.getMimeType();
