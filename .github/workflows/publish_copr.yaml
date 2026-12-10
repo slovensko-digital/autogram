@@ -1,0 +1,95 @@
+name: Publish to COPR
+
+# Builds https://copr.fedorainfracloud.org/coprs/slovensko-digital/autogram/ from a published release, so Fedora users
+# get it the same way as their other packages, also automatically. Pre-releases are left out.
+#
+# One-time setup, see RELEASE.md: a Fedora account, the COPR project, and its API configuration as the secret
+# COPR_CONFIG of the environment "copr", whose deployment rule allows the v* tags. The API token is valid for 180
+# days, the workflow warns 30 days before it expires.
+on:
+  release:
+    # published as a release, or a pre-release changed to a release
+    types: [released]
+  # to publish a release again, run it on its tag
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# releases published shortly after each other are built in order
+concurrency:
+  group: publish-copr
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    container: "fedora:latest"
+    environment: copr
+    env:
+      TAG: ${{ github.event.release.tag_name || github.ref_name }}
+      HAS_COPR_CONFIG: ${{ secrets.COPR_CONFIG != '' }}
+      COPR_PROJECT: slovensko-digital/autogram
+    steps:
+      - name: Check the release and the COPR configuration
+        id: check
+        run: |
+          if [[ ! "${TAG}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::${TAG} is not a release tag, run the workflow on a tag like v2.9.0"
+            exit 1
+          fi
+
+          if [ "${HAS_COPR_CONFIG}" != "true" ]; then
+            echo "::warning::COPR_CONFIG is not set in the copr environment, the COPR repository is not updated"
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Setup dependencies
+        if: ${{ steps.check.outputs.publish == 'true' }}
+        run: dnf -q install -y rpm-build rpmdevtools desktop-file-utils copr-cli
+
+      - uses: actions/checkout@v4
+        if: ${{ steps.check.outputs.publish == 'true' }}
+        with:
+          ref: ${{ env.TAG }}
+          persist-credentials: false
+
+      # the package must build and install from the released files before COPR offers it to users
+      - name: Build and install the package from the release
+        if: ${{ steps.check.outputs.publish == 'true' }}
+        run: |
+          sed -i "s/^Version:.*/Version:        ${TAG#v}/" packaging/fedora/autogram.spec
+          # downloads the released archive and the files of the tag
+          spectool --get-files --sourcedir packaging/fedora/autogram.spec
+          rpmbuild -ba packaging/fedora/autogram.spec
+
+          dnf -q install -y ~/rpmbuild/RPMS/x86_64/autogram-*.rpm
+          test "$(autogram --version)" = "${TAG#v}"
+          grep -qx "java-options=-Dautogram.updateChannel=copr" /opt/autogram/lib/app/autogram.cfg
+
+      - name: Build in COPR
+        if: ${{ steps.check.outputs.publish == 'true' }}
+        env:
+          COPR_CONFIG: ${{ secrets.COPR_CONFIG }}
+        run: |
+          install -d -m 700 "$HOME/.config"
+          printf '%s\n' "${COPR_CONFIG}" > "$HOME/.config/copr"
+          chmod 600 "$HOME/.config/copr"
+
+          # the API token is valid for 180 days, its configuration says until when
+          expiration=$(sed -n 's/^# *expiration date: *//p' "$HOME/.config/copr")
+          if [ -n "${expiration}" ]; then
+            days_left=$(( ($(date -d "${expiration}" +%s) - $(date +%s)) / 86400 ))
+            renew="generate a new one at https://copr.fedorainfracloud.org/api/ and update COPR_CONFIG in the copr environment"
+            if [ "${days_left}" -lt 0 ]; then
+              echo "::error::The COPR API token expired on ${expiration}, ${renew}"
+              exit 1
+            elif [ "${days_left}" -lt 30 ]; then
+              echo "::warning::The COPR API token expires on ${expiration}, ${renew}"
+            fi
+          fi
+
+          # COPR downloads the sources from the release and the tag, and builds for all Fedora versions of the project
+          copr-cli --config "$HOME/.config/copr" build "${COPR_PROJECT}" packaging/fedora/autogram.spec

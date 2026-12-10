@@ -63,13 +63,25 @@ Autogram installed from an `.msi` file is not updated automatically, deploy new 
 
 ## Linux
 
-On Ubuntu, Debian and Fedora, install the package from the [download page](https://sluzby.slovensko.digital/autogram/#download) with your distribution's package manager:
+On Ubuntu and Debian, install the package from the [download page](https://sluzby.slovensko.digital/autogram/#download) with your distribution's package manager:
 
 ```sh
 sudo apt install ./autogram-…-ubuntu.deb    # Ubuntu
 sudo apt install ./autogram-…-debian.deb    # Debian
-sudo dnf install ./autogram-…-fedora.rpm    # Fedora
 ```
+
+### Fedora {#fedora}
+
+On Fedora, Autogram is in the COPR repository [slovensko-digital/autogram](https://copr.fedorainfracloud.org/coprs/slovensko-digital/autogram/). Enable the repository and install Autogram with:
+
+```sh
+sudo dnf copr enable slovensko-digital/autogram
+sudo dnf install autogram
+```
+
+You then get new versions together with your other packages in Software or with `sudo dnf upgrade`. If you installed Autogram from an `.rpm` file, `sudo dnf upgrade --refresh` replaces it with the version from COPR once the repository is enabled. If you had Autogram pinned to the dash or set as the default application for PDF, set it again afterwards.
+
+You can also install the `.rpm` package from the [download page](https://sluzby.slovensko.digital/autogram/#download) with `sudo dnf install ./autogram-…-fedora.rpm`, but Autogram installed this way is not updated automatically.
 
 ### Arch Linux {#arch-linux}
 
@@ -124,7 +136,7 @@ On Windows, from version 2.8 the window offers **Install from Microsoft Store** 
 
 ![Update available with installation from Microsoft Store](/assets/images/screenshots/en/update-store.png)
 
-On Arch Linux with Autogram from the AUR, the window reminds you instead of the download to update Autogram like your other packages, for example with `yay -Syu` or `paru -Syu`. **Close** closes the window and the **Find out more** link next to it opens the [Arch Linux](#arch-linux) section of this guide.
+On Arch Linux with Autogram from the AUR and on Fedora with Autogram from the COPR repository, the window reminds you instead of the download to update Autogram like your other packages: on Arch Linux for example with `yay -Syu` or `paru -Syu`, on Fedora in Software or with `sudo dnf upgrade --refresh`. **Close** closes the window and the **Find out more** link next to it opens the section of this guide about [Arch Linux](#arch-linux) or [Fedora](#fedora).
 
 ![Update available when installed from the AUR](/assets/images/screenshots/en/update-aur.png)
 

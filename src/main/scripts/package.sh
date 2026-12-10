@@ -259,7 +259,7 @@ if [[ "$platform" == "linux" ]]; then
             ;;
 
         arch)
-            # The application image for packages of repositories like the AUR (packaging/arch/PKGBUILD), which
+            # The application image for the packages of the AUR (packaging/arch) and COPR (packaging/fedora), which
             # install it to /opt/autogram. Their package managers aren't dpkg or rpm, which the launcher of a /usr
             # installation asks where the application is, so it would not start. The launcher of the image finds
             # the application next to itself instead. Each package sets how Autogram is updated in its launcher.

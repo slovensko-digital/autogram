@@ -1,5 +1,6 @@
 package digital.slovensko.autogram.ui.gui;
 
+import digital.slovensko.autogram.core.UpdateChannel;
 import digital.slovensko.autogram.core.Updater;
 import digital.slovensko.autogram.util.OperatingSystem;
 import javafx.application.HostServices;
@@ -16,10 +17,9 @@ import static digital.slovensko.autogram.ui.gui.TextHighlighter.code;
 import static digital.slovensko.autogram.ui.gui.TextHighlighter.highlight;
 
 public class UpdateController extends BaseController implements SuppressedFocusController {
-    // AUR helpers that update the AUR packages together with the others
-    private static final List<String> AUR_UPDATE_COMMANDS = List.of("yay -Syu", "paru -Syu");
-
     private final HostServices hostServices;
+    // the part of the user guide about the repository Autogram is installed from
+    private String guidePage;
     @FXML
     Node mainBox;
     @FXML
@@ -49,27 +49,43 @@ public class UpdateController extends BaseController implements SuppressedFocusC
     public void initialize() {
         highlight("Autogram").in(title);
 
-        if (Updater.isInstalledFromAur()) {
-            // The package manager brings the new version and the user updates in the terminal, so there's no primary
-            // action, only closing the window and the way to the guide
-            text.setText(i18n("update.newVersion.aur.text", AUR_UPDATE_COMMANDS.toArray()));
-            AUR_UPDATE_COMMANDS.forEach(command -> code(command).in(textFlow));
-            for (var hidden : List.of(mainButton, cancelButton)) {
-                hidden.setManaged(false);
-                hidden.setVisible(false);
+        switch (UpdateChannel.current()) {
+            // AUR helpers update the AUR packages together with the others
+            case AUR -> showUpdateWithPackageManager("update.newVersion.aur.text", List.of("yay -Syu", "paru -Syu"),
+                    "update.aur.help");
+            // --refresh, so that dnf doesn't miss the new version in older metadata
+            case COPR -> showUpdateWithPackageManager("update.newVersion.copr.text",
+                    List.of("sudo dnf upgrade --refresh"), "update.copr.help");
+            case DOWNLOAD -> {
+                if (OperatingSystem.current() == OperatingSystem.WINDOWS) {
+                    text.setText(i18n("update.newVersion.store.text"));
+                    moreInfo.setManaged(true);
+                    moreInfo.setVisible(true);
+                    storeButton.setManaged(true);
+                    storeButton.setVisible(true);
+                    mainButton.setManaged(false);
+                    mainButton.setVisible(false);
+                }
             }
-            for (var shown : List.of(closeButton, guideButton)) {
-                shown.setManaged(true);
-                shown.setVisible(true);
-            }
-        } else if (OperatingSystem.current() == OperatingSystem.WINDOWS) {
-            text.setText(i18n("update.newVersion.store.text"));
-            moreInfo.setManaged(true);
-            moreInfo.setVisible(true);
-            storeButton.setManaged(true);
-            storeButton.setVisible(true);
-            mainButton.setManaged(false);
-            mainButton.setVisible(false);
+        }
+    }
+
+    /**
+     * The package manager brings the new version and the user updates in the terminal or the software center, so
+     * there's no primary action, only closing the window and the way to the guide
+     */
+    private void showUpdateWithPackageManager(String textKey, List<String> commands, String guideKey) {
+        text.setText(i18n(textKey, commands.toArray()));
+        commands.forEach(command -> code(command).in(textFlow));
+        guidePage = i18n(guideKey);
+
+        for (var hidden : List.of(mainButton, cancelButton)) {
+            hidden.setManaged(false);
+            hidden.setVisible(false);
+        }
+        for (var shown : List.of(closeButton, guideButton)) {
+            shown.setManaged(true);
+            shown.setVisible(true);
         }
     }
 
@@ -82,7 +98,7 @@ public class UpdateController extends BaseController implements SuppressedFocusC
     }
 
     public void guideAction(ActionEvent ignored) {
-        GUIUtils.openDocs(hostServices, resources, i18n("update.aur.help"));
+        GUIUtils.openDocs(hostServices, resources, guidePage);
     }
 
     public void onCancelButtonPressed(ActionEvent ignored) {
