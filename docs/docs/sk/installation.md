@@ -63,13 +63,25 @@ Autogram nainštalovaný zo súboru `.msi` sa automaticky neaktualizuje, nové v
 
 ## Linux
 
-Na Ubuntu, Debiane a Fedore nainštalujte balík zo [stránky na stiahnutie](https://sluzby.slovensko.digital/autogram/#download) správcom balíkov vašej distribúcie:
+Na Ubuntu a Debiane nainštalujte balík zo [stránky na stiahnutie](https://sluzby.slovensko.digital/autogram/#download) správcom balíkov vašej distribúcie:
 
 ```sh
 sudo apt install ./autogram-…-ubuntu.deb    # Ubuntu
 sudo apt install ./autogram-…-debian.deb    # Debian
-sudo dnf install ./autogram-…-fedora.rpm    # Fedora
 ```
+
+### Fedora {#fedora}
+
+Na Fedore je Autogram v repozitári COPR [slovensko-digital/autogram](https://copr.fedorainfracloud.org/coprs/slovensko-digital/autogram/). Repozitár zapnete a Autogram nainštalujete príkazmi:
+
+```sh
+sudo dnf copr enable slovensko-digital/autogram
+sudo dnf install autogram
+```
+
+Nové verzie potom dostanete spolu s ostatnými balíkmi v aplikácii Softvér alebo príkazom `sudo dnf upgrade`. Ak máte Autogram nainštalovaný zo súboru `.rpm`, po zapnutí repozitára ho príkaz `sudo dnf upgrade --refresh` nahradí verziou z COPR. Ak ste mali Autogram pripnutý na paneli alebo nastavený ako predvolenú aplikáciu na PDF, nastavte to potom znova.
+
+Zo [stránky na stiahnutie](https://sluzby.slovensko.digital/autogram/#download) môžete nainštalovať aj balík `.rpm`, príkazom `sudo dnf install ./autogram-…-fedora.rpm`. Takto nainštalovaný Autogram sa ale automaticky neaktualizuje.
 
 ### Arch Linux {#arch-linux}
 
@@ -124,7 +136,7 @@ Na Windows ponúkne okno od verzie 2.8 namiesto sťahovania tlačidlo **Inštalo
 
 ![Dostupná aktualizácia s inštaláciou z Microsoft Store](/assets/images/screenshots/sk/update-store.png)
 
-Na Arch Linuxe s Autogramom z AUR okno namiesto sťahovania pripomenie, že Autogram aktualizujete rovnako ako ostatné balíky, napríklad príkazom `yay -Syu` alebo `paru -Syu`. Tlačidlo **Zavrieť** okno zavrie a odkaz **Zistiť viac informácií** vedľa neho otvorí časť [Arch Linux](#arch-linux) tejto príručky.
+Na Arch Linuxe s Autogramom z AUR a na Fedore s Autogramom z repozitára COPR okno namiesto sťahovania pripomenie, že Autogram aktualizujete rovnako ako ostatné balíky: na Arch Linuxe napríklad príkazom `yay -Syu` alebo `paru -Syu`, na Fedore v aplikácii Softvér alebo príkazom `sudo dnf upgrade --refresh`. Tlačidlo **Zavrieť** okno zavrie a odkaz **Zistiť viac informácií** vedľa neho otvorí časť tejto príručky o [Arch Linuxe](#arch-linux) alebo o [Fedore](#fedora).
 
 ![Dostupná aktualizácia pri inštalácii z AUR](/assets/images/screenshots/sk/update-aur.png)
 
