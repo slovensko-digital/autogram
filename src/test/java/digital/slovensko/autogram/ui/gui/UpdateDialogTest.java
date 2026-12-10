@@ -59,7 +59,20 @@ class UpdateDialogTest {
     @ParameterizedTest
     @EnumSource(SupportedLanguage.class)
     void aurInstallationIsToldToUpdateThroughThePackageManager(SupportedLanguage language) throws Exception {
-        System.setProperty("autogram.updateChannel", "aur");
+        assertToldToUpdateThroughThePackageManager(language, "aur", "update.newVersion.aur.text",
+                List.of("yay -Syu", "paru -Syu"), "installation/#arch-linux");
+    }
+
+    @ParameterizedTest
+    @EnumSource(SupportedLanguage.class)
+    void coprInstallationIsToldToUpdateThroughThePackageManager(SupportedLanguage language) throws Exception {
+        assertToldToUpdateThroughThePackageManager(language, "copr", "update.newVersion.copr.text",
+                List.of("sudo dnf upgrade --refresh"), "installation/#fedora");
+    }
+
+    private static void assertToldToUpdateThroughThePackageManager(SupportedLanguage language, String updateChannel,
+            String textKey, List<String> expectedCommands, String guidePage) throws Exception {
+        System.setProperty("autogram.updateChannel", updateChannel);
 
         var hostServices = mock(HostServices.class);
 
@@ -67,14 +80,14 @@ class UpdateDialogTest {
             var dialog = openDialog(language, hostServices);
             var controller = dialog.controller();
 
-            assertEquals(HasI18n.translate(dialog.resources(), "update.newVersion.aur.text", "yay -Syu", "paru -Syu"),
+            assertEquals(HasI18n.translate(dialog.resources(), textKey, expectedCommands.toArray()),
                     textOf(controller.textFlow));
             // shown as code, the same as in the guides
             var commands = controller.textFlow.getChildren().stream()
                     .filter(node -> node.getStyleClass().contains("autogram-code"))
                     .map(node -> ((Labeled) node).getText())
                     .toList();
-            assertEquals(List.of("yay -Syu", "paru -Syu"), commands);
+            assertEquals(expectedCommands, commands);
 
             // the update happens in the terminal, so there's no primary button, only a grey Close and the guide next to it
             for (var hidden : List.of(controller.mainButton, controller.storeButton, controller.cancelButton)) {
@@ -91,7 +104,7 @@ class UpdateDialogTest {
             assertEquals(actions.indexOf(controller.closeButton) + 1, actions.indexOf(controller.guideButton));
 
             controller.guideButton.fire();
-            verify(hostServices).showDocument(dialog.resources().getString("docs.url") + "installation/#arch-linux");
+            verify(hostServices).showDocument(dialog.resources().getString("docs.url") + guidePage);
 
             controller.closeButton.fire();
             assertFalse(dialog.stage().isShowing());
