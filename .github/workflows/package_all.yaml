@@ -40,9 +40,9 @@ jobs:
       version: ${{ needs.extract-version.outputs.version }}
     secrets: inherit
 
-  linux-arch:
+  linux-archive:
     needs: extract-version
-    uses: ./.github/workflows/package_linux_arch.yaml
+    uses: ./.github/workflows/package_linux_archive.yaml
     with:
       environment: packaging
       version: ${{ needs.extract-version.outputs.version }}

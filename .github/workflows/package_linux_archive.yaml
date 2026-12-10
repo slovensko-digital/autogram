@@ -1,4 +1,8 @@
-name: Linux Arch Packaging
+name: Linux Archive Packaging
+
+# Builds the application image autogram-<version>-linux-x86_64.tar.gz on Arch Linux and checks that the packages for
+# the AUR and the COPR repository can be made from it. They are published from the release, see publish_aur.yaml
+# and publish_copr.yaml.
 
 on:
   workflow_call:
@@ -24,7 +28,7 @@ on:
           - "1.0.0"
 
 jobs:
-  package:
+  archive:
     environment: ${{ inputs.environment }}
     runs-on: ubuntu-latest
     container: "archlinux:latest"
@@ -54,8 +58,6 @@ jobs:
           ./mvnw -B -C -V package -P system-jdk
           ls -lah ./target
 
-      # The AUR package is published from the release (publish_aur.yaml), here it is only built and installed from
-      # the artifact to check that the PKGBUILD works with it
       - name: Build and install the AUR package
         run: |
           useradd -m builder
@@ -75,14 +77,20 @@ jobs:
 
           cp autogram-bin-*.pkg.tar.zst "${GITHUB_WORKSPACE}/target/"
 
-      - name: Upload artifact
+      # for the COPR package below, and for trying out a dev build; a release has it among its files
+      - name: Upload the archive
+        uses: actions/upload-artifact@v6
+        with:
+          name: autogram-${{ inputs.version }}-linux-x86_64
+          path: target/autogram-${{ inputs.version }}-linux-x86_64.tar.gz
+          retention-days: ${{ inputs.environment == 'dev-build' && 90 || 1 }}
+
+      - name: Upload the AUR package
         if: ${{ inputs.environment == 'dev-build' }}
         uses: actions/upload-artifact@v6
         with:
           name: autogram-${{ inputs.version }}-arch
-          path: |
-            target/autogram-${{ inputs.version }}-linux-x86_64.tar.gz
-            target/autogram-bin-*.pkg.tar.zst
+          path: target/autogram-bin-*.pkg.tar.zst
           if-no-files-found: ignore
 
       - name: Create release if tag pushed
@@ -93,3 +101,43 @@ jobs:
           prerelease: true
           files: |
             target/autogram-${{ inputs.version }}-linux-x86_64.tar.gz
+
+  copr:
+    needs: archive
+    runs-on: ubuntu-latest
+    container: "fedora:latest"
+    env:
+      VERSION: ${{ inputs.version }}
+    steps:
+      - name: Setup dependencies
+        run: dnf -q install -y rpm-build desktop-file-utils
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v6
+        with:
+          name: autogram-${{ inputs.version }}-linux-x86_64
+          path: target
+
+      - name: Build and install the COPR package
+        run: |
+          mkdir -p ~/rpmbuild/SOURCES
+          cp packaging/arch/autogram.desktop packaging/arch/autogram.xml "target/autogram-${VERSION}-linux-x86_64.tar.gz" \
+            ~/rpmbuild/SOURCES/
+          sed -i "s/^Version:.*/Version:        ${VERSION}/" packaging/fedora/autogram.spec
+          rpmbuild -ba packaging/fedora/autogram.spec
+
+          dnf -q install -y ~/rpmbuild/RPMS/x86_64/autogram-*.rpm
+          test "$(autogram --version)" = "${VERSION}"
+          # the spec sets that the update window tells COPR users to update with their package manager
+          grep -qx "java-options=-Dautogram.updateChannel=copr" /opt/autogram/lib/app/autogram.cfg
+
+          cp ~/rpmbuild/RPMS/x86_64/autogram-*.rpm target/
+
+      - name: Upload the COPR package
+        if: ${{ inputs.environment == 'dev-build' }}
+        uses: actions/upload-artifact@v6
+        with:
+          name: autogram-${{ inputs.version }}-copr
+          path: target/autogram-*.fc*.x86_64.rpm
+          if-no-files-found: ignore
