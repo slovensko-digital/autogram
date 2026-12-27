@@ -105,7 +105,14 @@ public class NativePkcs11SignatureToken extends Pkcs11SignatureToken {
         var keyID = getKeyID(pk);
         var attrs = newAttributeArray(getPkcs11Constant("CKA_ALWAYS_AUTHENTICATE"));
 
-        invokeCGetAttributeValue(p11, sessionId, keyID, attrs);
+        try {
+            invokeCGetAttributeValue(p11, sessionId, keyID, attrs);
+        } catch (Exception e) {
+            // the attribute defaults to CK_FALSE and some drivers do not know it at all, e.g. Certum SimplySign
+            if (isPkcs11Exception(e) && isAttributeUnknown(e.getMessage()))
+                return false;
+            throw e;
+        }
 
         var attr = Array.get(attrs, 0);
         var result = getPublicField(attr, "pValue");
@@ -256,6 +263,11 @@ public class NativePkcs11SignatureToken extends Pkcs11SignatureToken {
             return invocationTargetException.getCause();
         }
         return throwable;
+    }
+
+    static boolean isAttributeUnknown(String errorMessage) {
+        // the JDK may append the attribute type
+        return errorMessage != null && errorMessage.startsWith("CKR_ATTRIBUTE_TYPE_INVALID");
     }
 
     private static boolean isPkcs11Exception(Throwable throwable) {
