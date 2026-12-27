@@ -8,6 +8,7 @@ import java.security.ProviderException;
 import java.security.Security;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -26,5 +27,15 @@ class NativePkcs11SignatureTokenTests {
         // SunPKCS11 accepts the configuration, it fails only on the missing library
         var e = assertThrows(ProviderException.class, () -> Security.getProvider("SunPKCS11").configure("--" + config));
         assertEquals("Library " + library + " does not exist", e.getMessage());
+    }
+
+    @Test
+    void testOnlyUnknownAttributeErrorMeansNoPinPerSignature() {
+        assertTrue(NativePkcs11SignatureToken.isAttributeUnknown("CKR_ATTRIBUTE_TYPE_INVALID"));
+        assertTrue(NativePkcs11SignatureToken.isAttributeUnknown("CKR_ATTRIBUTE_TYPE_INVALID 0x202"));
+
+        assertFalse(NativePkcs11SignatureToken.isAttributeUnknown("CKR_DEVICE_ERROR"));
+        assertFalse(NativePkcs11SignatureToken.isAttributeUnknown("CKR_USER_NOT_LOGGED_IN"));
+        assertFalse(NativePkcs11SignatureToken.isAttributeUnknown(null));
     }
 }
